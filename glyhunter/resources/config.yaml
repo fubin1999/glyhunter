@@ -1,48 +1,48 @@
-# GlyHunter 的配置文件
+# GlyHunter configuration file
 # Version: 0.1.1
 
-# !!!!! 重要提示 !!!!!
-# 1. 以 # 开头的行 为注释行（例如此行），并不会影响程序的运行。
-# 2. 此文件为 GlyHunter 配置文件的副本，仅修改此文件不会影响 GlyHunter 的运行。
-#    请在编辑并保存后使用 `glyhunter config --update` 命令更新配置文件。
-#    （请使用绝对路径，例如 Windows 下的 `glyhunter config --update C:\yourname\config.yaml`，
-#     或 Mac 下的 ` glyhunter config --update Users/yourname/config.yaml`。）
-# 3. 请勿修改此文件中的键名（例如 `mz_tol`），否则会导致程序无法正常运行。
+# !!!!! IMPORTANT NOTES !!!!!
+# 1. Lines starting with # are comments (like this line) and do not affect program execution.
+# 2. This file is a copy of the GlyHunter configuration file; modifying this file alone will not affect GlyHunter's operation.
+#    Please use the `glyhunter config --update` command to update the configuration file after editing and saving.
+#    (Please use absolute path, e.g., on Windows: `glyhunter config --update C:\yourname\config.yaml`,
+#     or on Mac: `glyhunter config --update /Users/yourname/config.yaml`.)
+# 3. Do not modify key names in this file (e.g., `mz_tol`), or the program will not run properly.
 
-# 搜库质荷比容差（ppm）
+# Mass tolerance for library search (ppm)
 mz_tol: 50.0
 
-# 数据库中单糖修饰的质量 (Da)
-# 每加一种修饰，在该单糖下添加对应的质量。
+# Mass of monosaccharide modifications in database (Da)
+# For each modification added, add the corresponding mass under that monosaccharide.
 #
-# 例如，如果需要在 NeuAc 上添加一个质量为 50.0 Da 的修饰，写法如下：
+# For example, to add a modification with mass 50.0 Da to NeuAc, write as follows:
 # NeuAc:
 #   - 50.0
-# 此时，库中所有的 NeuAc 都会被添加一个 50.0 的修饰，
-# 即 Hex(5)HexNAc(4)NeuAc(2) 会变成 Hex(5)HexNAc(4)NeuAc[+50.00](2)。
+# At this point, all NeuAc in the library will have a 50.0 modification added,
+# i.e., Hex(5)HexNAc(4)NeuAc(2) will become Hex(5)HexNAc(4)NeuAc[+50.00](2).
 #
-# 又例如，如果需要在 NeuAc 上添加两个修饰，写法如下：
+# Another example, to add two modifications to NeuAc, write as follows:
 # NeuAc:
 #   - 50.0
 #   - 100.0
-# 这样，库中的 Hex(5)HexNAc(4)NeuAc(2) 会裂分为以下 3 种可能：
+# In this case, Hex(5)HexNAc(4)NeuAc(2) in the library will be split into the following 3 possibilities:
 #  Hex(5)HexNAc(4)NeuAc[+50.00](2)
 #  Hex(5)HexNAc(4)NeuAc[+100.00](2)
 #  Hex(5)HexNAc(4)NeuAc[+50.00](1)NeuAc[+100.00](1)
 #
-# 如果既想考虑修饰，又想要保留原始的 NeuAc，即不添加修饰，写法如下：
+# If you want to consider both modifications and keep the original NeuAc (i.e., no modification), write as follows:
 # NeuAc:
-#   - 0.0  此处表示不添加修饰
+#   - 0.0  # This means no modification
 #   - 50.0
-# 此时，库中的 Hex(5)HexNAc(4)NeuAc(2) 会裂分为以下 3 种可能：
+# At this point, Hex(5)HexNAc(4)NeuAc(2) in the library will be split into the following 3 possibilities:
 #  Hex(5)HexNAc(4)NeuAc(2)
 #  Hex(5)HexNAc(4)NeuAc[+50.00](2)
 #  Hex(5)HexNAc(4)NeuAc(1)NeuAc[+50.00](1)
 #
-# 若不加修饰，写法如下：
+# If no modification is needed, write as follows:
 # NeuAc:
 #   - 0.0
-# （默认情况）
+# (default case)
 modifications:
   Hex:
     - 0.0
@@ -61,28 +61,30 @@ modifications:
   HexA:
     - 0.0
 
-# 全局修饰约束
-# 以下修饰为位置位置的修饰，不考虑所修饰单糖的种类，只考虑数量。
-# 此处设置这些修饰的最大数量。设置为 0 表示不考虑该修饰。
+# Global modification constraints
+# The following modifications are position-independent modifications; regardless of the monosaccharide type, only the quantity is considered.
+# Set the maximum number of these modifications here. Setting to 0 means not considering this modification.
 global_modification_constraints:
-  Ac: 0  # 乙酰化
-  P: 0  # 磷酸化
-  S: 0  # 硫酸化
+  Ac: 0  # acetylation
+  P: 0  # phosphorylation
+  S: 0  # sulfation
 
-# 还原端的修饰 (Da)
+# Reducing end modification (Da)
 reducing_end: 0.0
 
-# 电荷载体（charge carrier）
-# 目前仅支持 H+、Na+ 和 K+。
+# Charge carrier
+# Currently only H+, Na+, and K+ are supported.
 charge_carrier: Na+
 
-# 是否开启质量矫正
-calibration_on: true  # 或 false
+# Whether to enable mass calibration
+calibration_on: true  # or false
 
-# 质量矫正使用的峰
-# GlyHunter 会在谱图中以较大的 tol 去寻找这些峰，取 tol 内强度最高的峰的质量作为这些峰的实际质量。
-# 为保证准确，请尽可能选择更多的峰，并确保这些峰一定会在谱图中以较高强度出现。
-# 至少需要 2 个校准峰。
+# Peaks used for mass calibration
+# GlyHunter will search for these peaks in the spectrum with a larger tolerance,
+# using the mass of the highest intensity peak within the tolerance as the actual mass.
+# For accuracy, please select as many peaks as possible and ensure these peaks will
+# definitely appear with high intensity in the spectrum.
+# At least 2 calibration peaks are required.
 calibration_by:
   - 2271.837
   - 1647.587
@@ -90,14 +92,14 @@ calibration_by:
   - 1485.534
   - 2417.895
 
-# 质量矫正的质量容差（ppm)
+# Mass tolerance for calibration (ppm)
 calibration_tol: 500.0
 
-# De-Novo 模式下的单糖数量限制
+# Monosaccharide quantity limits in De-Novo mode
 constraints:
   Hex:
-    - 3  # 最少数量
-    - 9  # 最多数量
+    - 3  # minimum quantity
+    - 9  # maximum quantity
   HexNAc:
     - 2
     - 7
