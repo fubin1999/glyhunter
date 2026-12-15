@@ -89,3 +89,17 @@ def test_search_one_keeps_closest_peak_for_each_ion(
     assert search_one(spectrum, database, mz_tol=50, all_candidates=True)[
         "area"
     ].tolist() == [100.0, 200.0]
+
+
+@pytest.mark.parametrize("all_candidates", [False, True])
+def test_search_one_returns_empty_results_when_no_peaks_match(tmp_path, all_candidates):
+    byonic = tmp_path / "glycans.byonic"
+    byonic.write_text("A(1)B(2) % 15.0\n")
+    database = Database.from_byonic(byonic)
+    unmatched_mz = database.data[0].mz + 1.0
+    spectrum = MassList("example", [unmatched_mz], [10.0], [100.0], [8.0])
+
+    result = search_one(spectrum, database, mz_tol=10, all_candidates=all_candidates)
+
+    assert result.empty
+    assert result["delta"].dtype == result["ppm"].dtype == "float64"
