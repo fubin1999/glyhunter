@@ -3,8 +3,9 @@ import pytest
 from typing import NamedTuple
 from pandas.testing import assert_frame_equal
 
-from glyhunter.search import MassListSearcher
-from glyhunter.mass_list import Peak
+from glyhunter.database import Database
+from glyhunter.mass_list import MassList, Peak
+from glyhunter.search import MassListSearcher, search_one
 
 
 class MockResult(NamedTuple):
@@ -62,3 +63,29 @@ def _test_run(searcher):
     }
     expected = pd.DataFrame(expected_data)
     assert_frame_equal(result, expected)
+
+@pytest.mark.parametrize(
+    ("errors", "expected_ppm", "expected_area"),
+    [
+        ((-20.0, 2.0), 2.0, 200.0),
+        ((-2.004, -2.001), -2.0, 200.0),
+        ((-2.0, -2.0), -2.0, 100.0),
+    ],
+)
+def test_search_one_keeps_closest_peak_for_each_ion(
+    tmp_path, errors, expected_ppm, expected_area
+):
+    byonic = tmp_path / "glycans.byonic"
+    byonic.write_text("A(1)B(2) % 15.0\n")
+    database = Database.from_byonic(byonic)
+    theoretical_mz = database.data[0].mz
+    raw_mz = [theoretical_mz / (1 - error / 1e6) for error in errors]
+    spectrum = MassList("example", raw_mz, [10.0, 20.0], [100.0, 200.0], [8.0, 9.0])
+
+    result = search_one(spectrum, database, mz_tol=50)
+
+    assert result["ppm"].tolist() == [expected_ppm]
+    assert result["area"].tolist() == [expected_area]
+    assert search_one(spectrum, database, mz_tol=50, all_candidates=True)[
+        "area"
+    ].tolist() == [100.0, 200.0]

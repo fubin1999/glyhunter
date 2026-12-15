@@ -137,15 +137,23 @@ def _add_delta_and_ppm_columns(df: pd.DataFrame) -> pd.DataFrame:
         df["delta"] = df.calibrated_mz - df.theoretical_mz
     else:
         df["delta"] = df.raw_mz - df.theoretical_mz
-    df["ppm"] = (df.delta / df.raw_mz * 1e6).round(2)
+    df["ppm"] = _unrounded_ppm(df).round(2)
     return df
 
 
+def _unrounded_ppm(df: pd.DataFrame) -> pd.Series:
+    return df.delta / df.raw_mz * 1e6
+
+
 def _drop_glycan_duplicates(df: pd.DataFrame) -> pd.DataFrame:
-    """Drop duplicate glycans from a result dataframe."""
+    """Keep the peak with the smallest absolute ppm error for each glycan."""
+    # Stable sorting uses input peak order for exact ties. Keep the existing
+    # signed-ppm output ordering independently of how winners are selected.
+    closest = _unrounded_ppm(df).abs().sort_values(kind="stable").index
     return (
-        df.sort_values("ppm")  # Sort by ppm in ascending order
-        .drop_duplicates("glycan", keep="first")  # Keep the one with the lowest ppm
+        df.loc[closest]
+        .drop_duplicates("glycan", keep="first")
+        .sort_values("ppm", kind="stable")
         .reset_index(drop=True)
     )
 
