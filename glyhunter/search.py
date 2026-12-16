@@ -133,6 +133,11 @@ class MassListSearcher:
 
 def _add_delta_and_ppm_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Add delta and ppm columns to a result dataframe."""
+    if df.empty:
+        # Empty record frames have object columns; pandas cannot round them.
+        df["delta"] = pd.Series(index=df.index, dtype=float)
+        df["ppm"] = pd.Series(index=df.index, dtype=float)
+        return df
     if "calibrated_mz" in df.columns:
         df["delta"] = df.calibrated_mz - df.theoretical_mz
     else:

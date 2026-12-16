@@ -22,6 +22,15 @@ pipx install .
 pipx install . --force
 ```
 
+### 可选的网页界面
+
+命令行支持 Python 3.10 及以上版本。Streamlit 网页界面需要 Python 3.11 及以上版本，且不会随命令行默认安装。在源码目录中使用 Poetry 安装并启动：
+
+```shell
+poetry install --with streamlit
+poetry run streamlit run streamlit/gui.py
+```
+
 ## 初次使用
 
 初次使用请初始化。

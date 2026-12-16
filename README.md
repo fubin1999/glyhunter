@@ -22,6 +22,15 @@ If you have previously installed GlyHunter and need to overwrite with a new vers
 pipx install . --force
 ```
 
+### Optional web interface
+
+The CLI supports Python 3.10 and newer. The optional Streamlit interface requires Python 3.11 or newer and is installed separately. From a source checkout with Poetry:
+
+```shell
+poetry install --with streamlit
+poetry run streamlit run streamlit/gui.py
+```
+
 ## First Time Use
 
 Please initialize GlyHunter on first use.
